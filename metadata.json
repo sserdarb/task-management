@@ -1,0 +1,5 @@
+{
+  "name": "FlowTask - Business Management",
+  "description": "A multi-user business management application with email integration and a drag-and-drop Kanban board for task and project management.",
+  "requestFramePermissions": []
+}

@@ -1,11 +1,27 @@
-version: '3.8'
-
 services:
-  flowtask:
-    build: .
-    container_name: flowtask-app
+  task-management:
+    build:
+      context: .
+      args:
+        API_KEY: ${GEMINI_API_KEY}
+    image: ppg-task-management:local
+    container_name: ppg-task-management
     restart: always
-    ports:
-      - "3000:80"
-    environment:
-      - NODE_ENV=production
+    networks: [coolify]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=coolify"
+      - "traefik.http.routers.ppgtasks.rule=Host(`tasks.161.97.132.250.sslip.io`)"
+      - "traefik.http.routers.ppgtasks.entrypoints=https"
+      - "traefik.http.routers.ppgtasks.tls=true"
+      - "traefik.http.routers.ppgtasks.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.ppgtasks-toolbox.rule=Host(`ppg.pmapartner.com`) && PathPrefix(`/toolbox/task-management`)"
+      - "traefik.http.routers.ppgtasks-toolbox.entrypoints=https"
+      - "traefik.http.routers.ppgtasks-toolbox.tls=true"
+      - "traefik.http.routers.ppgtasks-toolbox.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.ppgtasks-toolbox.service=ppgtasks"
+      - "traefik.http.services.ppgtasks.loadbalancer.server.port=80"
+
+networks:
+  coolify:
+    external: true

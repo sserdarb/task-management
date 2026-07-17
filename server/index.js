@@ -30,7 +30,9 @@ async function connectDB() {
   const client = new MongoClient(MONGODB_URI);
   await client.connect();
   db = client.db();
-  await db.collection('users').createIndex({ email: 1 }, { unique: true }).catch(() => {});
+  // sparse: migrated/legacy users may have null email; only enforce uniqueness
+  // on actual email values (multiple null emails are allowed).
+  await db.collection('users').createIndex({ email: 1 }, { unique: true, sparse: true }).catch(() => {});
   console.log('[flowtask] MongoDB connected');
 }
 

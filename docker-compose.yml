@@ -7,7 +7,15 @@ services:
     image: ppg-task-management:local
     container_name: ppg-task-management
     restart: always
-    networks: [coolify]
+    environment:
+      - PORT=8090
+      - BASE_PATH=/toolbox/task-management
+      - MONGODB_URI=mongodb://taskmgmt-mongo:27017/flowtask
+      - JWT_SECRET=${TASKMGMT_JWT_SECRET}
+      - TOOLBOX_SSO_SECRET=${TOOLBOX_SSO_SECRET}
+      - MASTER_ADMIN_EMAILS=sserdarb@gmail.com,serdar@pmapartner.com
+    depends_on: [taskmgmt-mongo]
+    networks: [coolify, default]
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=coolify"
@@ -20,8 +28,20 @@ services:
       - "traefik.http.routers.ppgtasks-toolbox.tls=true"
       - "traefik.http.routers.ppgtasks-toolbox.tls.certresolver=letsencrypt"
       - "traefik.http.routers.ppgtasks-toolbox.service=ppgtasks"
-      - "traefik.http.services.ppgtasks.loadbalancer.server.port=80"
+      - "traefik.http.services.ppgtasks.loadbalancer.server.port=8090"
+
+  taskmgmt-mongo:
+    image: mongo:7
+    container_name: ppg-taskmgmt-mongo
+    restart: always
+    volumes:
+      - taskmgmt_mongo_data:/data/db
+    networks: [default]
 
 networks:
   coolify:
     external: true
+  default: {}
+
+volumes:
+  taskmgmt_mongo_data:

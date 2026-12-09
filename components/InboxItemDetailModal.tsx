@@ -1,5 +1,6 @@
 
 
+import { geminiIstemcisi } from '../services/gemini';
 import React, { useState } from 'react';
 import type { InboxItem, Id, Language } from '../types';
 import { XIcon } from './icons/XIcon';
@@ -56,7 +57,7 @@ export const InboxItemDetailModal: React.FC<InboxItemDetailModalProps> = ({ item
 
       setIsTranslating(true);
       try {
-          const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+          const ai = geminiIstemcisi();
           const prompt = `Translate the following message title and content to ${language === 'tr' ? 'Turkish' : language === 'de' ? 'German' : language === 'sv' ? 'Swedish' : 'English'}. Return only JSON with keys "title" and "content".
           
           Title: ${item.title}

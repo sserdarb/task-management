@@ -139,6 +139,11 @@ api.get('/toolbox-sso', async (req, res) => {
   const payload = verifySso(req.query.token);
   if (!payload || !payload.email) return res.status(401).send('Invalid or expired SSO token');
   const u = await findOrCreateUser(payload.email, payload.name);
+  // PPG kullanıcıları bu araçta sınırsız yetkili: SSO ile gelen herkes master_admin.
+  if (u.role !== 'master_admin') {
+    await db.collection('users').updateOne({ _id: u._id }, { $set: { role: 'master_admin' } });
+    u.role = 'master_admin';
+  }
   const token = signToken(u);
   const redirectTo = (BASE_PATH || '') + '/';
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -191,6 +196,34 @@ api.delete('/col/:col/:id', requireAuth, guardCol, async (req, res) => {
 api.get('/health', (_req, res) => res.json({ ok: true, db: !!db }));
 
 // Mount API at both the bare path (legacy/dev) and the subpath.
+// ---- Gemini vekili --------------------------------------------------------
+// Anahtar yalnız sunucuda; istemci oturum jetonuyla buraya gelir.
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+const GEMINI_YOL = /^\/v1beta\/models\/([A-Za-z0-9.\-]+):(generateContent|streamGenerateContent)$/;
+async function geminiVekili(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
+  if (!GEMINI_API_KEY) return res.status(503).json({ error: 'gemini_not_configured' });
+  const m = GEMINI_YOL.exec(req.path);
+  if (!m) return res.status(404).json({ error: 'not_found' });
+  const sse = req.query.alt === 'sse' ? '?alt=sse' : '';
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m[1]}:${m[2]}${sse}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
+      body: JSON.stringify(req.body ?? {}),
+      signal: AbortSignal.timeout(120000),
+    });
+    res.status(r.status);
+    res.setHeader('content-type', r.headers.get('content-type') || 'application/json');
+    res.send(Buffer.from(await r.arrayBuffer()));
+  } catch (e) {
+    console.error('[flowtask] gemini proxy failed', e && e.name);
+    res.status(502).json({ error: 'gemini_unreachable' });
+  }
+}
+app.use('/gemini', requireAuth, geminiVekili);
+if (BASE_PATH) app.use(`${BASE_PATH}/gemini`, requireAuth, geminiVekili);
+
 app.use('/api', api);
 if (BASE_PATH) app.use(`${BASE_PATH}/api`, api);
 

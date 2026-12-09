@@ -128,7 +128,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ inboxItems, filters, users, ad
     const unreadEmailCount = inboxItems.filter(i => i.source === 'email' && !i.read && i.folder !== 'trash').length;
 
   return (
-    <aside className="w-full md:w-80 bg-surface border-r border-slate-200 flex flex-col h-auto md:h-full shadow-lg z-20 transition-all duration-300">
+    <aside className="shrink-0 w-full md:w-80 bg-surface border-b md:border-b-0 md:border-r border-slate-200 flex flex-col h-auto md:h-full shadow-lg z-20 transition-all duration-300">
       {/* Mobile Header Toggle */}
       <div className="md:hidden flex items-center justify-between p-4 border-b border-slate-200">
             <div className="flex items-center space-x-2">
@@ -143,7 +143,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ inboxItems, filters, users, ad
             </button>
       </div>
 
-      <div className={`${isOpen ? 'block' : 'hidden'} md:flex md:flex-col flex-1 overflow-hidden`}>
+      <div className={`${isOpen ? 'block max-h-[70vh] overflow-y-auto' : 'hidden'} md:max-h-none md:flex md:flex-col flex-1 md:overflow-hidden`}>
         {/* Logo - Desktop Only */}
         <div className="hidden md:flex p-4 border-b border-slate-200 items-center justify-center">
             {currentCompany?.logoUrl ? (

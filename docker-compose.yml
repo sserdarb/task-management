@@ -2,13 +2,12 @@ services:
   task-management:
     build:
       context: .
-      args:
-        API_KEY: ${GEMINI_API_KEY}
     image: ppg-task-management:local
     container_name: ppg-task-management
     restart: always
     environment:
       - PORT=8090
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
       - BASE_PATH=/toolbox/task-management
       - MONGODB_URI=mongodb://taskmgmt-mongo:27017/flowtask
       - JWT_SECRET=${TASKMGMT_JWT_SECRET}

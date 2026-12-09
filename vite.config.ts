@@ -15,7 +15,4 @@ export default defineConfig({
       "firebase/firestore": path.resolve(__dirname, "services/shim-firestore.ts"),
     }
   },
-  define: {
-    "process.env.API_KEY": JSON.stringify(process.env.API_KEY)
-  }
 })

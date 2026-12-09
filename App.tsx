@@ -1,4 +1,5 @@
 
+import { geminiIstemcisi } from './services/gemini';
 import React, { useState, useEffect, useMemo } from 'react';
 import { GoogleGenAI } from "@google/genai";
 import {
@@ -609,9 +610,9 @@ const App: React.FC = () => {
 
   const handleEnhanceTask = async (title: string, description: string): Promise<string> => {
       try {
-          const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+          const ai = geminiIstemcisi();
           const response = await ai.models.generateContent({
-              model: 'gemini-3-flash-preview',
+              model: 'gemini-2.5-flash',
               contents: `Enhance this task description to be more professional and clear. Return ONLY the enhanced text. Title: ${title}\nDescription: ${description}`,
           });
           return response.text || description;
@@ -677,7 +678,7 @@ const App: React.FC = () => {
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={handleDragStart} onDragOver={handleDragOver} onDragEnd={handleDragEnd}>
-      <div className="flex h-screen bg-background text-on-surface overflow-hidden font-sans">
+      <div className="flex flex-col md:flex-row h-screen bg-background text-on-surface overflow-hidden font-sans">
         <Sidebar 
             inboxItems={inboxItems} filters={filters} users={users} addFilter={(f) => setFilters([...filters, f])} removeFilter={(id) => setFilters(filters.filter(f => f.id !== id))}
             onOpenMailSettings={() => setIsMailSettingsModalOpen(true)} mailSettings={currentUser.mailSettings} onAddTask={handleAddTask} onUpdateTask={handleUpdateTask}
